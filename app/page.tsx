@@ -1,65 +1,80 @@
-import Image from "next/image";
+import { addTask, getTask } from "./actions/Actions";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import TaskItem from "@/components/TaskItem";
 
-export default function Home() {
+export default async function Home() {
+  const task = await getTask();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-linear-to-br from-purple-50 via-pink-50 to-orange-50 py-12 px-4">
+      <div className="max-w-3xl mx-auto">
+        {/* Header Section */}
+        <div className="text-center mb-10">
+          <div className="inline-block p-3 bg-white rounded-full shadow-lg mb-4">
+            <span className="text-4xl">✅</span>
+          </div>
+          <h1 className="text-5xl font-bold bg-linear-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-3">
+            TaskMaster
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+          <p className="text-gray-600 text-lg">Stay organized, stay productive</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        {/* Add Task Form */}
+        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 mb-8 border border-white/20">
+          <form action={addTask} className="flex gap-3">
+            <Input
+              type="text"
+              name="taskName"
+              placeholder="What needs to be done? 📝"
+              required
+              className="flex-1 px-4 py-3 text-lg border-2 border-gray-200 rounded-xl focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-200 transition-all duration-200"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Button 
+              type="submit" 
+              className="bg-linear-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg"
+            >
+              ✨ Add Task
+            </Button>
+          </form>
         </div>
-      </main>
+
+        {/* Tasks List */}
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div className="bg-linear-to-r from-purple-500 to-pink-500 px-6 py-3">
+            <h2 className="text-white font-semibold text-lg">
+              Your Tasks ({task.length})
+            </h2>
+          </div>
+          
+          {task.length === 0 ? (
+            <div className="text-center py-16">
+              <div className="text-6xl mb-4">🎉</div>
+              <p className="text-gray-500 text-lg">No tasks yet! Add your first task above.</p>
+              <p className="text-gray-400 text-sm mt-2">Your productivity journey starts here</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-gray-100">
+              {task.map((t, index) => (
+                <TaskItem
+                  key={index}
+                  t={t}
+                  index={index}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Motivation Footer */}
+        {task.length > 0 && (
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-500">
+              💪 You have {task.length} task{task.length !== 1 ? 's' : ''} to complete. Keep going!
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
